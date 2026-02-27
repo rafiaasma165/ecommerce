@@ -1,0 +1,102 @@
+{% extends "base/base.html" %}
+{% load static %}
+
+{% block start %}
+<section class="section-content padding-y bg">
+  <div class="container">
+    <h3 class="mb-4">🛒 Your Cart</h3>
+    <div class="row">
+
+      <!-- Cart Items -->
+      <div class="col-md-8">
+        <div class="card">
+          <table class="table table-borderless table-shopping-cart">
+            <thead class="text-muted">
+              <tr>
+                <th>Product</th>
+                <th width="150">Quantity</th>
+                <th width="120">Price</th>
+                <th width="80">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in cart.cart_items.all %}
+              <tr>
+                <td>
+                  <figure class="itemside align-items-center">
+                    <div class="aside">
+                      {% if item.product.product_images.first %}
+                      <img src="{{ item.product.product_images.first.image.url }}" class="img-sm">
+                      {% endif %}
+                    </div>
+                    <figcaption class="info">
+                      <a href="#" class="title text-dark">{{ item.product.product_name }}</a>
+                    </figcaption>
+                  </figure>
+                </td>
+                <td>
+                  <div class="d-flex align-items-center">
+                    <a href="{% url 'update_cart_item' item.uid 'decrease' %}" class="btn btn-sm btn-outline-secondary mr-2">-</a>
+                    <span>{{ item.quantity }}</span>
+                    <a href="{% url 'update_cart_item' item.uid 'increase' %}" class="btn btn-sm btn-outline-secondary ml-2">+</a>
+                  </div>
+                </td>
+                <td>
+                  <div class="price-wrap">
+                    <var class="price">Rs {{ item.product.price }}</var>
+                  </div>
+                </td>
+                <td>
+                  <a href="{% url 'remove_cart_item' item.uid %}" class="btn btn-sm btn-danger">X</a>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="4" class="text-center">Your cart is empty.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Cart Summary -->
+      <div class="col-md-4">
+        <div class="card">
+          <div class="card-body">
+
+            <form method="POST">
+              {% csrf_token %}
+              <div class="form-group">
+                <label>Have Coupon?</label>
+                <input type="text" name="coupon" class="form-control" placeholder="Enter coupon code">
+              </div>
+              <button class="btn btn-primary btn-block mt-2">Apply Coupon</button>
+            </form>
+
+            <hr>
+            <p class="d-flex justify-content-between">
+              <span>Subtotal:</span>
+              <span>Rs {{ cart.get_cart_total }}</span>
+            </p>
+            {% if cart.coupon %}
+            <p class="d-flex justify-content-between text-success">
+              <span>Coupon ({{ cart.coupon.coupon_code }})</span>
+              <span>- Rs {{ cart.coupon.discount_price }}</span>
+            </p>
+            {% endif %}
+            <hr>
+            <p class="d-flex justify-content-between">
+              <strong>Total:</strong>
+              <strong>Rs {{ cart.get_cart_total }}</strong>
+            </p>
+
+            <a href="{% url 'checkout' %}" class="btn btn-success btn-block mb-2">Proceed To Checkout</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+{% endblock %}
